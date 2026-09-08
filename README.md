@@ -52,6 +52,27 @@ npx prisma migrate dev --name <nombre>
 npm run seed
 ```
 
+### Datos de prueba
+
+El seed deja el catálogo, los precios y las fichas, pero la base queda sin
+movimiento: cero stock, cero ventas, todos los tableros del admin vacíos.
+Para llenarla con dos semanas de operación realista (stock en los dos locales,
+15 turnos cerrados, ~280 pedidos, gastos, retiros, mermas, alertas y auditoría):
+
+```bash
+npm run datos-prueba
+```
+
+Todo se genera llamando a los **services reales**, no escribiendo tablas a mano:
+los movimientos de stock, la auditoría y los arqueos salen del mismo código que
+usa la app. Deja el Local 1 sin turno abierto y con el último cierre en 0
+efectivo / 0 pollos, para poder abrir caja cargando 0 y 0.
+
+`--limpiar` borra lo transaccional antes de generar; `--solo-limpiar` borra y
+no genera. Ninguno de los dos toca el catálogo, los precios, las fichas ni los
+usuarios. El guion de la prueba presencial está en
+[`CASOS-DE-PRUEBA.md`](CASOS-DE-PRUEBA.md).
+
 ```bash
 npm test
 ```
@@ -111,5 +132,6 @@ tests/       unit/ (sin DB) e integration/ (contra polleria_test)
 | `npm start` | Corre el build |
 | `npm run deploy:start` | `prisma migrate deploy` + arranque (lo usa Railway) |
 | `npm run seed` | Reseedea la base de desarrollo |
+| `npm run datos-prueba` | Genera datos de prueba realistas sobre el seed (ver abajo) |
 | `npm test` | Suite completa |
 | `npm run test:unit` / `test:int` | Solo unitarios / solo integración |
