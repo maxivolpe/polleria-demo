@@ -1,0 +1,42 @@
+# Blueprint de Render para la DEMO pública (plan gratuito). Ver DEMO.md.
+# La base NO está acá: la demo usa Neon (el plan gratis de Render borra la
+# base a los pocos días; Neon no).
+services:
+  - type: web
+    name: polleria-demo-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run deploy:start
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MODO_DEMO
+        value: 'true'
+      - key: NODE_VERSION
+        value: '22'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # connection string POOLED de Neon
+      - key: ORIGENES_PERMITIDOS
+        sync: false # URL del frontend, sin barra final
+
+  - type: web
+    name: polleria-demo
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_MOSTRAR_DEMO
+        value: 'true'
+      - key: VITE_API_URL
+        sync: false # URL del backend, ej: https://polleria-demo-api.onrender.com

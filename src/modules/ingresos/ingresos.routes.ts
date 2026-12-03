@@ -53,6 +53,12 @@ export async function ingresosRoutes(app: FastifyInstance) {
     '/foto',
     { preHandler: [app.autenticar, app.requerirRoles('PRODUCCION', 'ADMINISTRADOR')] },
     async (req, reply) => {
+      if (config.modoDemo) {
+        return reply.code(403).send({
+          codigo: 'DESHABILITADO_EN_DEMO',
+          mensaje: 'En la demo pública no se pueden subir fotos. El resto del ingreso funciona igual.',
+        });
+      }
       const archivo = await req.file();
       if (!archivo) return reply.code(400).send({ codigo: 'VALIDACION', mensaje: 'Falta el archivo' });
       const extension = path.extname(archivo.filename) || '.jpg';

@@ -1,0 +1,55 @@
+# Regenera la base de la demo pública todas las noches.
+#
+# Por qué así: el generador de datos de prueba pasa por los mismos services
+# que usa la app (stock, auditoría, arqueos), así que contra una base en la
+# nube tarda más de una hora. Contra un Postgres local tarda ~20 s. Entonces
+# se genera acá, en un Postgres efímero del runner, y se vuelca entero a la
+# base de la demo. Las fechas quedan siempre "dos semanas para atrás desde
+# hoy" y cualquier cosa que un visitante haya roto desaparece.
+#
+# Requiere el secret DEMO_DATABASE_URL: el connection string DIRECTO (sin
+# -pooler) de la base de la demo en Neon. Ver DEMO.md.
+name: Regenerar demo
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # 06:17 en Argentina
+  workflow_dispatch:
+
+jobs:
+  regenerar:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: polleria
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/polleria
+      ADMIN_INICIAL_USUARIO: admin
+      ADMIN_INICIAL_PASSWORD: admin123
+      DEMO_DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+    steps:
+      - name: Verificar el secret
+        run: |
+          if [ -z "$DEMO_DATABASE_URL" ]; then
+            echo "::error::Falta el secret DEMO_DATABASE_URL (ver DEMO.md)"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run seed
+      - run: npm run datos-prueba
+      - name: Volcar a la base de la demo
+        run: |
+          pg_dump "$DATABASE_URL" --clean --if-exists --no-owner --no-privileges > demo.sql
+          psql "$DEMO_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -q -f demo.sql

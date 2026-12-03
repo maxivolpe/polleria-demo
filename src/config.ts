@@ -1,5 +1,13 @@
 const esProduccion = process.env.NODE_ENV === 'production';
 
+// Demo pública con datos ficticios (ver DEMO.md). Cambia dos cosas:
+//  - R2 deja de ser obligatorio en producción: la demo no guarda fotos.
+//  - La subida de fotos de remito se rechaza: en una URL pública cualquiera
+//    podría subir archivos y servirlos desde nuestro dominio.
+// Todo lo demás (auth, roles, validaciones, CORS) funciona igual que en
+// producción: la demo tiene que mostrar el sistema real, no uno recortado.
+const modoDemo = process.env.MODO_DEMO === 'true';
+
 // Falla rápido en producción si falta un secreto crítico, en vez de arrancar
 // silenciosamente con un valor por defecto adivinable (hallazgo de auditoría
 // §0.1: el server arrancaba igual con 'dev-secret' y firmaba tokens válidos
@@ -54,7 +62,7 @@ function configuracionR2() {
   const completo = accountId && accessKeyId && secretAccessKey && bucket && urlPublicaCruda;
 
   if (!completo) {
-    if (esProduccion) {
+    if (esProduccion && !modoDemo) {
       // eslint-disable-next-line no-console
       console.error(
         'Faltan variables de R2 (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, ' +
@@ -95,4 +103,5 @@ export const config = {
   jwtAccessExpires: process.env.JWT_ACCESS_EXPIRES ?? '15m',
   jwtRefreshExpiresDias: Number(process.env.JWT_REFRESH_EXPIRES_DIAS ?? 7),
   esProduccion,
+  modoDemo,
 };

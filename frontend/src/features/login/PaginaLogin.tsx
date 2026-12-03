@@ -48,7 +48,7 @@ export function PaginaLogin() {
           <div className="flex h-17 w-17 items-center justify-center rounded-2xl bg-acento text-2xl font-extrabold text-texto">
             L&amp;C
           </div>
-          <div className="text-2xl font-extrabold tracking-wide">LIMÓN &amp; CHIMI</div>
+          <div className="text-2xl font-extrabold tracking-wide">POLLERÍA DEMO</div>
           <div className="text-sm text-texto-suave">Sistema de gestión</div>
         </div>
 
@@ -99,6 +99,13 @@ export function PaginaLogin() {
         {MOSTRAR_DEMO && (
         <div className="flex flex-col gap-2.5 rounded-2xl border border-dashed border-borde-fuerte bg-white p-4">
           <div className="text-sm font-semibold text-texto-suave">DEMO — entrar directo como:</div>
+          {!import.meta.env.DEV && (
+            <p className="text-sm text-texto-suave">
+              Datos ficticios: dos semanas de operación simulada que se regeneran todas las noches.
+              Si es la primera visita en un rato, el servidor gratuito puede tardar hasta un minuto en
+              despertar.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             {ACCESOS_DEMO.map((u) => (
               <button
