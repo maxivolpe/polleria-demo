@@ -618,13 +618,23 @@ export async function cobrarPedido(params: {
       // (sigue EN_PREPARACION), así que dos cobros concurrentes verían el
       // mismo WHERE {estado: desde} matcheado los dos y duplicarían el pago
       // — es exactamente lo que reveló el test de carreras. El guard real es
-      // "todavía no tiene ningún Pago": la segunda llamada, tras esperar el
-      // row lock de la primera, encuentra el Pago ya creado y no matchea.
-      const r = await tx.pedido.updateMany({
-        where: { id: pedido.id, estado: pedido.estado, pagos: { none: {} } },
-        data: { estado: pedido.estado }, // mismo valor: solo hace falta un SET real (ver nota de arriba)
+      // "todavía no tiene ningún Pago".
+      //
+      // Ese guard NO puede ir como `pagos: { none: {} }` dentro del WHERE de
+      // un UPDATE: en READ COMMITTED, cuando el segundo UPDATE se desbloquea,
+      // Postgres re-evalúa la condición sobre la fila del pedido, pero el
+      // NOT EXISTS sobre `pagos` sigue usando la foto del inicio de la
+      // sentencia y no ve el Pago recién commiteado — los dos cobros pasaban.
+      // Por eso: primero se toma el lock de la fila (FOR UPDATE) y RECIÉN
+      // DESPUÉS se consulta, en una sentencia nueva que sí ve lo commiteado.
+      await tx.$queryRaw`SELECT id FROM "pedidos" WHERE id = ${pedido.id} FOR UPDATE`;
+      const actual = await tx.pedido.findUnique({
+        where: { id: pedido.id },
+        select: { estado: true, _count: { select: { pagos: true } } },
       });
-      if (r.count === 0) throw Errores.estadoPedidoInvalido(pedido.estado, pedido.estado);
+      if (!actual || actual.estado !== pedido.estado || actual._count.pagos > 0) {
+        throw Errores.estadoPedidoInvalido(actual?.estado ?? pedido.estado, pedido.estado);
+      }
     }
     const cobrado = await tx.pedido.update({
       where: { id: pedido.id },
