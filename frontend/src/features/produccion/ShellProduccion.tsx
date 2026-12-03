@@ -39,7 +39,7 @@ export function ShellProduccion() {
       <div className="relative flex min-h-screen w-full max-w-[420px] flex-col">
         <div className="flex items-center gap-2.5 border-b border-borde bg-white px-4 py-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-acento text-sm font-extrabold text-texto">
-            L&amp;C
+            PD
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[15px] font-bold">Hola, {usuario?.nombre}</div>

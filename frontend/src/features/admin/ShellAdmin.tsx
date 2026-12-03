@@ -101,7 +101,7 @@ export function ShellAdmin() {
           <span className="block h-0.5 w-5.5 rounded bg-white" />
         </button>
         <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-acento text-[13px] font-extrabold text-texto">
-          L&amp;C
+          PD
         </div>
         <div className="min-w-0 flex-1 truncate text-[15px] font-extrabold tracking-wide">
           POLLERÍA DEMO
@@ -128,7 +128,7 @@ export function ShellAdmin() {
         <div className="fixed inset-0 z-50 flex flex-col bg-sidebar text-white md:hidden">
           <div className="flex items-center gap-3 border-b border-sidebar-borde px-4 py-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-acento text-[13px] font-extrabold text-texto">
-              L&amp;C
+              PD
             </div>
             <div className="min-w-0 flex-1 truncate text-[15px] font-extrabold tracking-wide">
               POLLERÍA DEMO
@@ -185,7 +185,7 @@ export function ShellAdmin() {
       <div className="hidden h-screen w-59 flex-shrink-0 flex-col gap-1.5 overflow-y-auto bg-sidebar p-3.5 text-white md:flex">
         <div className="flex items-center gap-2.5 px-2 pb-4.5">
           <div className="flex h-9.5 w-9.5 items-center justify-center rounded-[10px] bg-acento text-[13px] font-extrabold text-texto">
-            L&amp;C
+            PD
           </div>
           <div>
             <div className="text-[15px] font-extrabold tracking-wide">POLLERÍA DEMO</div>

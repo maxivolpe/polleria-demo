@@ -46,7 +46,7 @@ export function PaginaLogin() {
       <div className="flex w-full max-w-[430px] flex-col gap-4">
         <div className="flex flex-col items-center gap-2.5 pb-2">
           <div className="flex h-17 w-17 items-center justify-center rounded-2xl bg-acento text-2xl font-extrabold text-texto">
-            L&amp;C
+            PD
           </div>
           <div className="text-2xl font-extrabold tracking-wide">POLLERÍA DEMO</div>
           <div className="text-sm text-texto-suave">Sistema de gestión</div>

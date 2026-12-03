@@ -6,7 +6,8 @@ Sistema web para una pollería de Córdoba con **una planta de producción y dos
 Reemplaza el papel y las planillas de Excel: producción con fichas técnicas, stock por sucursal,
 transferencias entre locales, punto de venta, caja con arqueo ciego, turnos, reportes y auditoría.
 
-> **Demo:** _(link cuando esté desplegada)_ — datos ficticios que se regeneran todas las noches.
+> **Demo:** https://polleria-demo-qaj9.onrender.com — datos ficticios que se regeneran todas las noches.
+> El servidor gratuito se duerme sin uso: la primera carga puede tardar hasta un minuto.
 > En el login hay botones para entrar con cada rol (admin, socio, encargado, cajero, producción).
 
 **Estado:** lo hicimos en un equipo de 3 para un cliente real. Los dueños lo probaron en el local;

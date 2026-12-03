@@ -81,7 +81,7 @@ export function ShellLocal() {
     <div className="relative flex h-screen w-full flex-col overflow-hidden bg-panel">
         <div className="flex items-center gap-3 border-b border-borde bg-white px-5.5 py-3.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-[11px] bg-acento text-sm font-extrabold text-texto">
-            L&amp;C
+            PD
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-base font-bold">Hola, {usuario?.nombre}</div>
