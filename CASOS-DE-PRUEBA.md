@@ -1,4 +1,4 @@
-# Casos de prueba en el local — "Limón & Chimi"
+# Casos de prueba en el local
 
 > Guion para la prueba presencial. Está pensado para hacerse de arriba hacia
 > abajo: cada bloque deja el sistema en el estado que necesita el siguiente.

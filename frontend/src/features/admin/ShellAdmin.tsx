@@ -104,7 +104,7 @@ export function ShellAdmin() {
           L&amp;C
         </div>
         <div className="min-w-0 flex-1 truncate text-[15px] font-extrabold tracking-wide">
-          LIMÓN &amp; CHIMI
+          POLLERÍA DEMO
         </div>
         {esAdmin && (alertasNoVistas.data?.length ?? 0) > 0 && (
           // El contador era un blanco de 24 px: el único control de la app
@@ -131,7 +131,7 @@ export function ShellAdmin() {
               L&amp;C
             </div>
             <div className="min-w-0 flex-1 truncate text-[15px] font-extrabold tracking-wide">
-              LIMÓN &amp; CHIMI
+              POLLERÍA DEMO
             </div>
             <button
               type="button"
@@ -188,7 +188,7 @@ export function ShellAdmin() {
             L&amp;C
           </div>
           <div>
-            <div className="text-[15px] font-extrabold tracking-wide">LIMÓN &amp; CHIMI</div>
+            <div className="text-[15px] font-extrabold tracking-wide">POLLERÍA DEMO</div>
             <div className="text-[11px] text-sidebar-texto">Panel de gestión</div>
           </div>
         </div>

@@ -10,7 +10,7 @@ const VARS_R2 = {
   R2_ACCESS_KEY_ID: 'AKIDEXAMPLE',
   R2_SECRET_ACCESS_KEY: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
   R2_BUCKET: 'polleria-remitos',
-  R2_URL_PUBLICA: 'https://fotos.limonychimi.com.ar/',
+  R2_URL_PUBLICA: 'https://fotos.ejemplo.com.ar/',
 };
 Object.assign(process.env, VARS_R2);
 
@@ -99,7 +99,7 @@ describe('subirAR2 — arma el PUT firmado correctamente', () => {
     });
 
     // R2_URL_PUBLICA se cargó con barra final arriba; config.ts la recorta al leerla.
-    expect(url).toBe('https://fotos.limonychimi.com.ar/foto-1.jpg');
+    expect(url).toBe('https://fotos.ejemplo.com.ar/foto-1.jpg');
   });
 
   // El mensaje que ve el operario dejó de ser el volcado técnico: R2 caído no

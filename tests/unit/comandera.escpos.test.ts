@@ -5,7 +5,7 @@ const base: ContenidoTicket = {
   pedidoId: 145,
   tipo: 'NUEVO',
   sucursalId: 2,
-  sucursal: 'Limón y Chimi',
+  sucursal: 'Local 1',
   tipoPedido: 'PRESENCIAL',
   fechaHora: '2026-08-06T18:30:00.000Z',
   items: [

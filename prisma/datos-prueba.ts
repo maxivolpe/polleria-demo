@@ -1,5 +1,5 @@
 /**
- * GENERADOR DE DATOS DE PRUEBA — "Limón & Chimi"
+ * GENERADOR DE DATOS DE PRUEBA
  * ==============================================
  *
  * Deja la base lista para una prueba real en el local:

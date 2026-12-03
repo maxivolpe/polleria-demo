@@ -13,8 +13,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Limón & Chimi — Gestión',
-        short_name: 'Limón & Chimi',
+        name: 'Pollería Demo — Gestión',
+        short_name: 'Pollería Demo',
         description: 'Sistema de gestión — Módulo 1: Producción, Stock y Transferencias',
         theme_color: '#1a7f3f',
         background_color: '#e7eae1',

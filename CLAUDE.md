@@ -1,4 +1,4 @@
-# CLAUDE.md — Sistema de Gestión "Limón & Chimi"
+# CLAUDE.md — Sistema de Gestión de una pollería
 ## Pollería en Córdoba, Argentina — documento maestro único
 
 > **Qué es este archivo**: el contexto completo y autoritativo del proyecto. Reglas de
@@ -32,7 +32,7 @@ hamburguesas, papas fritas y afines. Opera en **tres ubicaciones físicas**:
 
 1. **Producción (central)**: recibe materia prima en bruto (por kilo) y la transforma en
    unidades listas para cocinar.
-2. **Local de venta 1 (Limón y Chimi)**: recibe unidades ya producidas, cocina a pedido,
+2. **Local de venta 1**: recibe unidades ya producidas, cocina a pedido,
    vende y cobra.
 3. **Local de venta 2**: ídem local 1.
 
