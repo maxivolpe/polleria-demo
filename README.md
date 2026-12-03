@@ -1,137 +1,114 @@
-# Sistema de Gestión Pollería "Limón & Chimi"
+# Sistema de gestión para una pollería
 
-Backend (Node + TypeScript + Fastify + Prisma + PostgreSQL) y frontend (React + Vite +
-Tailwind, PWA) para una pollería de Córdoba con planta de producción central y dos locales
-de venta.
+[![Tests](https://github.com/maxivolpe/polleria-demo/actions/workflows/tests.yml/badge.svg)](https://github.com/maxivolpe/polleria-demo/actions/workflows/tests.yml)
 
-> **El contexto completo del negocio, las reglas innegociables, el modelo de datos y el
-> estado del proyecto están en [CLAUDE.md](CLAUDE.md).** Leelo antes de tocar código — este
-> README solo explica cómo correr las cosas.
->
-> Para desplegar: [DEPLOY.md](DEPLOY.md).
+Sistema web para una pollería de Córdoba con **una planta de producción y dos locales de venta**.
+Reemplaza el papel y las planillas de Excel: producción con fichas técnicas, stock por sucursal,
+transferencias entre locales, punto de venta, caja con arqueo ciego, turnos, reportes y auditoría.
 
-## Estado
+> **Demo:** _(link cuando esté desplegada)_ — datos ficticios que se regeneran todas las noches.
+> En el login hay botones para entrar con cada rol (admin, socio, encargado, cajero, producción).
 
-Los tres módulos están completos y auditados: **Producción + Stock + Transferencias**,
-**POS + Caja y Turnos**, y **Reportes + Dashboard**. Todo vive en `main`.
+**Estado:** lo hicimos en un equipo de 3 para un cliente real. Los dueños lo probaron en el local;
+**no llegó a producción**. Este repo es una copia para portfolio: se sacó la marca del negocio y se
+agregó un modo demo. El desarrollo original sigue en el repo del equipo.
 
-Suite: **317 tests en 22 archivos**. Typecheck limpio en ambos proyectos.
+## Qué resuelve
 
-Lo único que falta para producción está listado en [CLAUDE.md §11](CLAUDE.md#11-pendientes-y-decisiones-abiertas)
-— principalmente probar las comanderas contra el hardware real y cargar los secretos de
-producción.
+| Módulo | Qué hace |
+|---|---|
+| **Producción + stock + transferencias** | Producción por lotes con fichas técnicas versionadas, consumo de materia prima, stock por sucursal, envíos de la planta a los locales con confirmación de recepción. |
+| **POS + caja + turnos** | Pedidos de mostrador, teléfono y delivery; pagos combinados con vuelto automático; apertura y cierre de turno con arqueo ciego; retiros, gastos y mermas. |
+| **Reportes + dashboard** | Ventas por medio de pago y por producto, stock mínimo con alertas, auditoría de cada operación sensible. |
 
-## Correr en desarrollo
+Cinco roles con permisos distintos (administrador, socio, encargado, cajero, producción). El
+frontend es una **PWA** pensada para usarse en el celular del cajero y de producción.
 
-Hacen falta dos terminales. El backend en `:3000` y el frontend en `:5173` (Vite proxea
-`/api` y `/socket.io` al backend, así que en desarrollo todo es same-origin).
+## Stack
+
+- **Backend:** Node.js 22, TypeScript, Fastify 5, Prisma 6, PostgreSQL, Socket.IO, Zod, JWT con refresh en cookie.
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, PWA.
+- **Tests:** Vitest — **333 tests** (unitarios + integración contra Postgres real), corren en CI en cada push.
+- **Infra de la demo:** Render (API + frontend estático), Neon (Postgres), GitHub Actions.
+
+## Cosas que vale la pena mirar
+
+- **Concurrencia de verdad, con tests que la prueban.** `tests/integration/carreras-y-vectores.test.ts`
+  dispara requests en paralelo: doble click en confirmar un pedido (idempotencia por token),
+  cobrar dos veces el mismo pedido, anularlo dos veces. Ese test destapó un cobro doble: el guard
+  estaba como `NOT EXISTS` dentro del `WHERE` de un `UPDATE`, que en READ COMMITTED no ve la fila
+  que commiteó la otra transacción. Se corrigió tomando el lock de la fila (`SELECT … FOR UPDATE`)
+  antes de chequear. Detalle en el commit "Corrige el cobro doble de un pedido en paralelo".
+- **Datos de prueba que pasan por el código real.** `prisma/datos-prueba.ts` genera dos semanas de
+  operación (≈280 pedidos, 15 turnos, ~1.500 movimientos de stock) llamando a los mismos services que
+  usa la app. Si un flujo está roto, el generador se rompe.
+- **Desarrollo con IA, documentado.** Trabajamos con Claude Code. [`CLAUDE.md`](CLAUDE.md) es el
+  documento maestro que lee el agente antes de tocar código: reglas de negocio validadas con el
+  cliente, modelo de datos, reglas de implementación y decisiones abiertas. Los commits que hizo el
+  agente quedan con autor `Claude` en el historial, y cada módulo pasó por una auditoría de código
+  antes de integrarse.
+
+## Equipo
+
+Facundo Brusco, Pedro y Máximo Volpe.
+
+Lo que hizo Máximo (según el historial de commits):
+
+- Backend del módulo 1: producción, stock y transferencias, y el modelo de datos en Prisma.
+- Frontend del módulo 2: punto de venta, caja y turnos.
+- Correcciones de la auditoría del módulo 2: carreras en pagos y anulaciones, creación de pedidos idempotente.
+- Generador de datos de prueba y guion de la prueba presencial con los dueños.
+- En esta copia: el fix del cobro doble, el modo demo y la regeneración nocturna.
+
+## Correr en local
+
+Requisitos: Node 22 y un PostgreSQL (local o Neon).
 
 ```bash
-npm install && npm run dev
+cp .env.example .env          # completar DATABASE_URL y DATABASE_URL_TEST
+npm install
+npx prisma migrate deploy
+npm run seed                  # catálogo, precios, fichas y usuarios de prueba
+npm run datos-prueba          # opcional: dos semanas de operación simulada
+npm run dev                   # API en :3000
 ```
 
 ```bash
-cd frontend && npm install && npm run dev
+cd frontend && npm install && npm run dev   # http://localhost:5173 (proxea /api al backend)
 ```
 
-Necesitás un `.env` en la raíz con `DATABASE_URL` y `DATABASE_URL_TEST` apuntando a Neon
-(ver `.env.example`). El archivo no está versionado — pedíselo a quien tenga acceso a la
-cuenta.
+Usuarios del seed (solo desarrollo y demo):
 
-## Base de datos
-
-Neon PostgreSQL. Dentro de la misma branch conviven **dos bases separadas**: `neondb`
-(desarrollo, seedeada) y `polleria_test` (integración — la limpian y siembran los propios
-tests en cada corrida).
-
-```bash
-npx prisma migrate dev --name <nombre>
-```
-
-```bash
-npm run seed
-```
-
-### Datos de prueba
-
-El seed deja el catálogo, los precios y las fichas, pero la base queda sin
-movimiento: cero stock, cero ventas, todos los tableros del admin vacíos.
-Para llenarla con dos semanas de operación realista (stock en los dos locales,
-15 turnos cerrados, ~280 pedidos, gastos, retiros, mermas, alertas y auditoría):
-
-```bash
-npm run datos-prueba
-```
-
-Todo se genera llamando a los **services reales**, no escribiendo tablas a mano:
-los movimientos de stock, la auditoría y los arqueos salen del mismo código que
-usa la app. Deja el Local 1 sin turno abierto y con el último cierre en 0
-efectivo / 0 pollos, para poder abrir caja cargando 0 y 0.
-
-`--limpiar` borra lo transaccional antes de generar; `--solo-limpiar` borra y
-no genera. Ninguno de los dos toca el catálogo, los precios, las fichas ni los
-usuarios. El guion de la prueba presencial está en
-[`CASOS-DE-PRUEBA.md`](CASOS-DE-PRUEBA.md).
-
-```bash
-npm test
-```
-
-> **Cada base tiene su propio historial de migraciones.** Aplicar una migración en `neondb`
-> no la aplica en `polleria_test`. Si los tests fallan con `The column X does not exist`,
-> es esto — no un bug del código. Ver [CLAUDE.md §12](CLAUDE.md#12-reglas-de-implementación)
-> reglas 16 a 18.
-
-Para correr solo una parte de la suite:
-
-```bash
-npm run test:unit
-```
-
-```bash
-npx vitest run tests/integration/pedidos.test.ts
-```
-
-> El free tier de Neon suspende el compute entre queries, así que la suite completa tarda
-> ~6 minutos (cada archivo reconecta en frío). Es esperable.
-
-## Usuarios del seed
-
-Solo para desarrollo — **nunca correr este seed contra producción**.
-
-| username | password | rol |
+| usuario | contraseña | rol |
 |---|---|---|
 | `admin` | `admin123` | ADMINISTRADOR |
-| `ariel` / `eliana` / `ema` | `socio123` | SOCIO |
+| `ariel` | `socio123` | SOCIO |
 | `encargado` | `encargado123` | ENCARGADO |
 | `cajero` | `cajero123` | CAJERO |
 | `produccion` | `produccion123` | PRODUCCION |
 
-En la pantalla de login aparecen como accesos rápidos, gateados por
-`import.meta.env.DEV || VITE_MOSTRAR_DEMO === 'true'`. En un build de producción **no se
-muestran** — verificá que `VITE_MOSTRAR_DEMO` no esté seteada en el panel del hosting.
+## Tests
+
+```bash
+npx prisma migrate deploy   # también contra DATABASE_URL_TEST: cada base tiene su propio historial
+npm test                    # suite completa
+npm run test:unit           # solo unitarios, sin base
+```
+
+Los tests de integración **borran** la base de `DATABASE_URL_TEST` antes de cada archivo. Nunca la
+apuntes a una base con datos que te importen.
+
+## Demo y despliegue
+
+Ver [DEMO.md](DEMO.md): cómo está armada la demo, cómo se regenera y cómo desplegarla gratis.
+El despliegue de producción original está en [DEPLOY.md](DEPLOY.md).
 
 ## Estructura
 
-El mapa completo de módulos y carpetas está en
-[CLAUDE.md §9](CLAUDE.md#9-mapa-del-código). En resumen:
-
 ```
-prisma/      schema + migraciones + seed
-src/         backend — un módulo por dominio bajo src/modules/
-frontend/    React SPA (PWA)
-tests/       unit/ (sin DB) e integration/ (contra polleria_test)
+prisma/              schema, migraciones, seed y generador de datos de prueba
+src/modules/         backend: un módulo por dominio (pedidos, caja, stock, producción, …)
+frontend/            React (PWA)
+tests/               unit/ e integration/
+agente-impresion/    agente que corre en la PC del local e imprime en las comanderas
 ```
-
-## Scripts
-
-| Comando | Qué hace |
-|---|---|
-| `npm run dev` | Backend con recarga en caliente (`tsx watch`) |
-| `npm run build` | Compila TypeScript a `dist/` |
-| `npm start` | Corre el build |
-| `npm run deploy:start` | `prisma migrate deploy` + arranque (lo usa Railway) |
-| `npm run seed` | Reseedea la base de desarrollo |
-| `npm run datos-prueba` | Genera datos de prueba realistas sobre el seed (ver abajo) |
-| `npm test` | Suite completa |
-| `npm run test:unit` / `test:int` | Solo unitarios / solo integración |
